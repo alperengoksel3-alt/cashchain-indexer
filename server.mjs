@@ -5,6 +5,8 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
+import { createServer } from 'http';
+import { Server } from 'socket.io';
 
 dotenv.config();
 
@@ -12,6 +14,14 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+const httpServer = createServer(app);
+const io = new Server(httpServer, {
+  cors: {
+    origin: '*',
+    methods: ['GET', 'POST']
+  }
+});
+
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
 
@@ -34,6 +44,7 @@ let database = {
   transactions: [],
   tokens: [],
   addresses: [],
+  activityFeed: [],
   indexingStatus: {
     id: 1,
     lastIndexedBlock: 0,
@@ -213,6 +224,107 @@ function initializeDatabase() {
 }
 
 // ============================================
+// WEBSOCKET EVENTS
+// ============================================
+
+io.on('connection', (socket) => {
+  console.log(`User connected: ${socket.id}`);
+
+  // Send initial data
+  socket.emit('initial_data', {
+    blocks: database.blocks.slice(0, 5),
+    transactions: database.transactions.slice(0, 5),
+    activityFeed: database.activityFeed.slice(0, 10)
+  });
+
+  // Listen for subscribe events
+  socket.on('subscribe_blocks', () => {
+    socket.join('blocks_channel');
+    console.log(`${socket.id} subscribed to blocks`);
+  });
+
+  socket.on('subscribe_transactions', () => {
+    socket.join('transactions_channel');
+    console.log(`${socket.id} subscribed to transactions`);
+  });
+
+  socket.on('subscribe_activity', () => {
+    socket.join('activity_channel');
+    console.log(`${socket.id} subscribed to activity feed`);
+  });
+
+  socket.on('disconnect', () => {
+    console.log(`User disconnected: ${socket.id}`);
+  });
+});
+
+// Simulate real-time block updates
+setInterval(() => {
+  const newBlock = {
+    id: database.blocks.length + 1,
+    height: 850000 + database.blocks.length,
+    hash: `hash_${Date.now()}`,
+    timestamp: new Date().toISOString(),
+    transactions: Math.floor(Math.random() * 3000) + 1000,
+    size: Math.floor(Math.random() * 500000) + 500000,
+    miner: ['Mining Pool A', 'Mining Pool B', 'Mining Pool C'][Math.floor(Math.random() * 3)],
+    difficulty: 87654321,
+    indexedAt: new Date().toISOString()
+  };
+
+  database.blocks.unshift(newBlock);
+  if (database.blocks.length > 100) database.blocks.pop();
+
+  io.to('blocks_channel').emit('new_block', newBlock);
+
+  // Add to activity feed
+  const activity = {
+    id: database.activityFeed.length + 1,
+    type: 'block',
+    message: `New block #${newBlock.height} mined by ${newBlock.miner}`,
+    timestamp: new Date().toISOString(),
+    data: newBlock
+  };
+  database.activityFeed.unshift(activity);
+  if (database.activityFeed.length > 100) database.activityFeed.pop();
+
+  io.to('activity_channel').emit('activity_update', activity);
+}, 5000); // New block every 5 seconds
+
+// Simulate real-time transaction updates
+setInterval(() => {
+  const newTx = {
+    id: database.transactions.length + 1,
+    hash: `tx_hash_${Date.now()}`,
+    blockHeight: 850000 + Math.floor(Math.random() * 10),
+    timestamp: new Date().toISOString(),
+    inputs: Math.floor(Math.random() * 10) + 1,
+    outputs: Math.floor(Math.random() * 10) + 1,
+    value: Math.random() * 100,
+    fee: Math.random() * 0.01,
+    indexedAt: new Date().toISOString()
+  };
+
+  database.transactions.unshift(newTx);
+  if (database.transactions.length > 100) database.transactions.pop();
+
+  io.to('transactions_channel').emit('new_transaction', newTx);
+
+  // Add to activity feed
+  const activity = {
+    id: database.activityFeed.length + 1,
+    type: 'transaction',
+    message: `New transaction: ${newTx.value.toFixed(4)} BCH`,
+    timestamp: new Date().toISOString(),
+    data: newTx
+  };
+  database.activityFeed.unshift(activity);
+  if (database.activityFeed.length > 100) database.activityFeed.pop();
+
+  io.to('activity_channel').emit('activity_update', activity);
+}, 2000); // New transaction every 2 seconds
+
+// ============================================
 // AUTH ENDPOINTS
 // ============================================
 
@@ -221,7 +333,6 @@ app.post('/api/auth/register', (req, res) => {
   try {
     const { email, username, password } = req.body;
 
-    // Validation
     if (!email || !username || !password) {
       return res.status(400).json({ error: 'Email, username, and password are required' });
     }
@@ -230,12 +341,10 @@ app.post('/api/auth/register', (req, res) => {
       return res.status(400).json({ error: 'Password must be at least 8 characters' });
     }
 
-    // Check if user exists
     if (database.users.find(u => u.email === email || u.username === username)) {
       return res.status(409).json({ error: 'Email or username already exists' });
     }
 
-    // Create user
     const user = {
       id: database.users.length + 1,
       email,
@@ -246,7 +355,6 @@ app.post('/api/auth/register', (req, res) => {
 
     database.users.push(user);
 
-    // Generate token
     const token = jwt.sign(
       { id: user.id, email: user.email, username: user.username },
       JWT_SECRET,
@@ -268,23 +376,19 @@ app.post('/api/auth/login', (req, res) => {
   try {
     const { email, password } = req.body;
 
-    // Validation
     if (!email || !password) {
       return res.status(400).json({ error: 'Email and password are required' });
     }
 
-    // Find user
     const user = database.users.find(u => u.email === email);
     if (!user) {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 
-    // Check password
     if (!bcrypt.compareSync(password, user.passwordHash)) {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 
-    // Generate token
     const token = jwt.sign(
       { id: user.id, email: user.email, username: user.username },
       JWT_SECRET,
@@ -378,6 +482,17 @@ app.get('/api/transactions/recent', (req, res) => {
   }
 });
 
+// Activity feed endpoint
+app.get('/api/activity/feed', (req, res) => {
+  try {
+    const limit = parseInt(req.query.limit) || 20;
+    const feed = database.activityFeed.slice(0, limit);
+    res.json(feed);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Tokens endpoints
 app.get('/api/tokens', (req, res) => {
   try {
@@ -443,7 +558,16 @@ app.get('/api/docs', (req, res) => {
   res.json({
     name: 'CashChain Indexer API',
     version: '1.0.0',
-    description: 'Real-time Bitcoin Cash blockchain indexing API',
+    description: 'Real-time Bitcoin Cash blockchain indexing API with WebSocket support',
+    websocket: {
+      '/': 'WebSocket connection for real-time updates',
+      'subscribe_blocks': 'Subscribe to block updates',
+      'subscribe_transactions': 'Subscribe to transaction updates',
+      'subscribe_activity': 'Subscribe to activity feed',
+      'new_block': 'Emitted when new block is indexed',
+      'new_transaction': 'Emitted when new transaction is indexed',
+      'activity_update': 'Emitted when activity feed is updated'
+    },
     auth: {
       '/api/auth/register': 'POST - Register new user',
       '/api/auth/login': 'POST - Login user',
@@ -458,6 +582,9 @@ app.get('/api/docs', (req, res) => {
       transactions: {
         '/api/transactions/:hash': 'GET - Get transaction by hash',
         '/api/transactions/recent?limit=10': 'GET - Get recent transactions'
+      },
+      activity: {
+        '/api/activity/feed?limit=20': 'GET - Get activity feed'
       },
       tokens: {
         '/api/tokens?limit=100&offset=0': 'GET - Get all tokens',
@@ -476,14 +603,15 @@ app.get('/api/docs', (req, res) => {
 });
 
 // Start server
-app.listen(PORT, () => {
+httpServer.listen(PORT, () => {
   console.log(`🚀 CashChain Indexer API running on port ${PORT}`);
   console.log(`📚 API Docs: http://localhost:${PORT}/api/docs`);
   console.log(`❤️  Health check: http://localhost:${PORT}/api/health`);
   console.log(`🔐 Demo credentials: email=demo@cashchain.io password=password123`);
+  console.log(`📡 WebSocket: ws://localhost:${PORT}`);
   
   // Initialize database
   initializeDatabase();
 });
 
-export default app;
+export default httpServer;

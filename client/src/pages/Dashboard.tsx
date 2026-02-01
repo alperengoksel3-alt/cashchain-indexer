@@ -5,6 +5,9 @@ import StatCard from '@/components/StatCard';
 import DataTable from '@/components/DataTable';
 import DashboardLayout from '@/components/DashboardLayout';
 import { Card, CardContent, CardHeader } from '@/components/Card';
+import ActivityFeed from '@/components/ActivityFeed';
+import LiveBlocksStream from '@/components/LiveBlocksStream';
+import LiveTransactionsStream from '@/components/LiveTransactionsStream';
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -188,6 +191,15 @@ export default function Dashboard() {
             data={transactions}
           />
         )}
+
+        {/* Live Streams */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <LiveBlocksStream />
+          <LiveTransactionsStream />
+        </div>
+
+        {/* Activity Feed */}
+        <ActivityFeed />
 
         {/* Network Status */}
         <Card>
