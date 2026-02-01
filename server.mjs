@@ -3,7 +3,8 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import fs from 'fs';
+import jwt from 'jsonwebtoken';
+import bcrypt from 'bcryptjs';
 
 dotenv.config();
 
@@ -11,7 +12,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 3000;
+const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
 
 // Middleware
 app.use(cors());
@@ -19,6 +21,15 @@ app.use(express.json());
 
 // In-memory database
 let database = {
+  users: [
+    {
+      id: 1,
+      email: 'demo@cashchain.io',
+      username: 'demo',
+      passwordHash: bcrypt.hashSync('password123', 10),
+      createdAt: new Date().toISOString()
+    }
+  ],
   blocks: [],
   transactions: [],
   tokens: [],
@@ -34,6 +45,23 @@ let database = {
     updatedAt: new Date().toISOString()
   }
 };
+
+// JWT Middleware
+function verifyToken(req, res, next) {
+  const token = req.headers.authorization?.split(' ')[1];
+  
+  if (!token) {
+    return res.status(401).json({ error: 'No token provided' });
+  }
+
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    req.user = decoded;
+    next();
+  } catch (err) {
+    return res.status(403).json({ error: 'Invalid token' });
+  }
+}
 
 // Initialize with mock data
 function initializeDatabase() {
@@ -174,7 +202,7 @@ function initializeDatabase() {
     id: 1,
     lastIndexedBlock: 850000,
     lastIndexedTimestamp: new Date().toISOString(),
-    totalBlocks: 850000,
+    totalBlocks: database.blocks.length,
     totalTransactions: database.transactions.length,
     totalTokens: database.tokens.length,
     isRunning: 0,
@@ -184,7 +212,117 @@ function initializeDatabase() {
   console.log('Database initialized with mock data');
 }
 
-// API Routes
+// ============================================
+// AUTH ENDPOINTS
+// ============================================
+
+// Register
+app.post('/api/auth/register', (req, res) => {
+  try {
+    const { email, username, password } = req.body;
+
+    // Validation
+    if (!email || !username || !password) {
+      return res.status(400).json({ error: 'Email, username, and password are required' });
+    }
+
+    if (password.length < 8) {
+      return res.status(400).json({ error: 'Password must be at least 8 characters' });
+    }
+
+    // Check if user exists
+    if (database.users.find(u => u.email === email || u.username === username)) {
+      return res.status(409).json({ error: 'Email or username already exists' });
+    }
+
+    // Create user
+    const user = {
+      id: database.users.length + 1,
+      email,
+      username,
+      passwordHash: bcrypt.hashSync(password, 10),
+      createdAt: new Date().toISOString()
+    };
+
+    database.users.push(user);
+
+    // Generate token
+    const token = jwt.sign(
+      { id: user.id, email: user.email, username: user.username },
+      JWT_SECRET,
+      { expiresIn: '7d' }
+    );
+
+    res.status(201).json({
+      success: true,
+      token,
+      user: { id: user.id, email: user.email, username: user.username }
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Login
+app.post('/api/auth/login', (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    // Validation
+    if (!email || !password) {
+      return res.status(400).json({ error: 'Email and password are required' });
+    }
+
+    // Find user
+    const user = database.users.find(u => u.email === email);
+    if (!user) {
+      return res.status(401).json({ error: 'Invalid email or password' });
+    }
+
+    // Check password
+    if (!bcrypt.compareSync(password, user.passwordHash)) {
+      return res.status(401).json({ error: 'Invalid email or password' });
+    }
+
+    // Generate token
+    const token = jwt.sign(
+      { id: user.id, email: user.email, username: user.username },
+      JWT_SECRET,
+      { expiresIn: '7d' }
+    );
+
+    res.json({
+      success: true,
+      token,
+      user: { id: user.id, email: user.email, username: user.username }
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Get current user
+app.get('/api/auth/me', verifyToken, (req, res) => {
+  try {
+    const user = database.users.find(u => u.id === req.user.id);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    res.json({
+      id: user.id,
+      email: user.email,
+      username: user.username,
+      createdAt: user.createdAt
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ============================================
+// BLOCKCHAIN API ENDPOINTS
+// ============================================
 
 // Health check
 app.get('/api/health', (req, res) => {
@@ -306,6 +444,11 @@ app.get('/api/docs', (req, res) => {
     name: 'CashChain Indexer API',
     version: '1.0.0',
     description: 'Real-time Bitcoin Cash blockchain indexing API',
+    auth: {
+      '/api/auth/register': 'POST - Register new user',
+      '/api/auth/login': 'POST - Login user',
+      '/api/auth/me': 'GET - Get current user (requires token)'
+    },
     endpoints: {
       blocks: {
         '/api/blocks/latest': 'GET - Get latest block',
@@ -337,6 +480,7 @@ app.listen(PORT, () => {
   console.log(`🚀 CashChain Indexer API running on port ${PORT}`);
   console.log(`📚 API Docs: http://localhost:${PORT}/api/docs`);
   console.log(`❤️  Health check: http://localhost:${PORT}/api/health`);
+  console.log(`🔐 Demo credentials: email=demo@cashchain.io password=password123`);
   
   // Initialize database
   initializeDatabase();

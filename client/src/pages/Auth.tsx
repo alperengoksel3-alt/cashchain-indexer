@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
 import { Checkbox } from '@/components/Checkbox';
@@ -8,12 +9,14 @@ import { Form, FormGroup, FormLabel, FormHelperText } from '@/components/Form';
 type AuthMode = 'login' | 'signup';
 
 export default function Auth() {
+  const { login, register } = useAuth();
   const [mode, setMode] = useState<AuthMode>('login');
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
-    email: '',
-    password: '',
-    confirmPassword: '',
+    email: 'demo@cashchain.io',
+    username: 'demo',
+    password: 'password123',
+    confirmPassword: 'password123',
     agreeToTerms: false,
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -24,7 +27,6 @@ export default function Auth() {
       ...prev,
       [name]: type === 'checkbox' ? checked : value,
     }));
-    // Clear error for this field
     if (errors[name]) {
       setErrors((prev) => ({
         ...prev,
@@ -49,6 +51,10 @@ export default function Auth() {
     }
 
     if (mode === 'signup') {
+      if (!formData.username) {
+        newErrors.username = 'Username is required';
+      }
+
       if (!formData.confirmPassword) {
         newErrors.confirmPassword = 'Please confirm your password';
       } else if (formData.password !== formData.confirmPassword) {
@@ -73,24 +79,13 @@ export default function Auth() {
 
     setIsLoading(true);
     try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-
-      // Handle success
-      console.log(`${mode} successful:`, {
-        email: formData.email,
-        mode,
-      });
-
-      // Reset form
-      setFormData({
-        email: '',
-        password: '',
-        confirmPassword: '',
-        agreeToTerms: false,
-      });
-    } catch (error) {
-      console.error('Auth error:', error);
+      if (mode === 'login') {
+        await login(formData.email, formData.password);
+      } else {
+        await register(formData.email, formData.username, formData.password);
+      }
+    } catch (error: any) {
+      setErrors({ submit: error.message || 'Authentication failed' });
     } finally {
       setIsLoading(false);
     }
@@ -114,6 +109,12 @@ export default function Auth() {
           </CardHeader>
 
           <CardContent>
+            {errors.submit && (
+              <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded text-red-700 text-sm">
+                {errors.submit}
+              </div>
+            )}
+
             <Form onSubmit={handleSubmit}>
               {/* Email Field */}
               <FormGroup>
@@ -128,6 +129,22 @@ export default function Auth() {
                   required
                 />
               </FormGroup>
+
+              {/* Username Field (Signup only) */}
+              {mode === 'signup' && (
+                <FormGroup>
+                  <Input
+                    label="Username"
+                    type="text"
+                    name="username"
+                    placeholder="username"
+                    value={formData.username}
+                    onChange={handleInputChange}
+                    error={errors.username}
+                    required
+                  />
+                </FormGroup>
+              )}
 
               {/* Password Field */}
               <FormGroup>
@@ -162,15 +179,8 @@ export default function Auth() {
                 </FormGroup>
               )}
 
-              {/* Remember Me / Terms */}
-              {mode === 'login' ? (
-                <FormGroup>
-                  <Checkbox
-                    name="rememberMe"
-                    label="Remember me"
-                  />
-                </FormGroup>
-              ) : (
+              {/* Terms */}
+              {mode === 'signup' && (
                 <FormGroup>
                   <Checkbox
                     name="agreeToTerms"
@@ -189,9 +199,9 @@ export default function Auth() {
                   variant="primary"
                   size="md"
                   className="w-full"
-                  isLoading={isLoading}
+                  disabled={isLoading}
                 >
-                  {mode === 'login' ? 'Sign In' : 'Create Account'}
+                  {isLoading ? 'Loading...' : (mode === 'login' ? 'Sign In' : 'Create Account')}
                 </Button>
               </FormGroup>
 
@@ -207,9 +217,10 @@ export default function Auth() {
                       setMode(mode === 'login' ? 'signup' : 'login');
                       setErrors({});
                       setFormData({
-                        email: '',
-                        password: '',
-                        confirmPassword: '',
+                        email: 'demo@cashchain.io',
+                        username: 'demo',
+                        password: 'password123',
+                        confirmPassword: 'password123',
                         agreeToTerms: false,
                       });
                     }}
@@ -219,41 +230,18 @@ export default function Auth() {
                   </button>
                 </p>
               </div>
-
-              {/* Divider */}
-              <div className="my-6 flex items-center">
-                <div className="flex-1 border-t border-border" />
-                <span className="px-2 text-xs text-muted-foreground">OR</span>
-                <div className="flex-1 border-t border-border" />
-              </div>
-
-              {/* Social Login */}
-              <Button
-                type="button"
-                variant="outline"
-                size="md"
-                className="w-full"
-                disabled
-              >
-                Continue with GitHub
-              </Button>
             </Form>
+
+            {/* Demo Credentials */}
+            {mode === 'login' && (
+              <div className="mt-6 p-3 bg-blue-50 border border-blue-200 rounded text-sm">
+                <p className="font-medium text-gray-900 mb-1">Demo Credentials:</p>
+                <p className="text-gray-700">Email: demo@cashchain.io</p>
+                <p className="text-gray-700">Password: password123</p>
+              </div>
+            )}
           </CardContent>
         </Card>
-
-        {/* Additional Info */}
-        <div className="mt-6 text-center text-xs text-muted-foreground">
-          <p>
-            By signing in, you agree to our{' '}
-            <a href="#" className="text-primary hover:underline">
-              Terms of Service
-            </a>{' '}
-            and{' '}
-            <a href="#" className="text-primary hover:underline">
-              Privacy Policy
-            </a>
-          </p>
-        </div>
       </div>
     </div>
   );
