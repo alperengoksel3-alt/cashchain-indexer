@@ -1,0 +1,253 @@
+{
+  "program": {
+    "name": "BCH-1 Hackcelerator",
+    "tagline": "Bitcoin Cash için İki Haftalık Builder Sprint",
+    "description": "BCH-1 Hackcelerator, Bitcoin Cash projelerini fikirden uygulamaya taşımak için tasarlanmış hibrit bir programdır. Hackathon hızı ile accelerator desteğini birleştirerek, projelere gerçek görünürlük, ekosistem desteği ve finansman yolu sunar.",
+    "type": "Hackcelerator (Hackathon + Accelerator Hibrit)",
+    "duration": "2-3 hafta",
+    "format": "Tamamen sanal/online",
+    "platform": "DoraHacks",
+    "website": "https://bch-1.org/",
+    "applicationUrl": "https://dorahacks.io/hackathon/bch-1-hackcelerator/detail"
+  },
+  "timeline": {
+    "phases": [
+      {
+        "phase": "Faz 1: Başvuru ve İnceleme",
+        "activities": [
+          "Başvuruların açılması (9 Aralık 2025)",
+          "Ön seçim ve mentor eşleştirme",
+          "Oryantasyon ve tanışma görüşmeleri"
+        ]
+      },
+      {
+        "phase": "Faz 2: Build Sprint",
+        "activities": [
+          "Isınma fazı başlangıcı (6 Şubat 2026)",
+          "Sprint başlangıcı (13 Şubat 2026)",
+          "2 hafta yoğun geliştirme",
+          "Haftalık check-in'ler",
+          "3 sosyal medya güncellemesi",
+          "Final submission (26 Şubat 2026)"
+        ]
+      },
+      {
+        "phase": "Faz 3: Demo ve Sonrası",
+        "activities": [
+          "Demo günleri (Mart ilk hafta)",
+          "En iyi 10 takım canlı sunum",
+          "Kazananların açıklanması (5 Mart 2026)",
+          "Yatırımcı tanıtımları ve ekosistem desteği"
+        ]
+      }
+    ],
+    "keyDates": [
+      {"date": "9 Aralık 2025", "event": "Başvuruların açılması"},
+      {"date": "6 Şubat 2026", "event": "Faz 2 başlangıcı"},
+      {"date": "13 Şubat 2026", "event": "Sprint başlangıcı"},
+      {"date": "26 Şubat 2026", "event": "Son teslim"},
+      {"date": "5 Mart 2026", "event": "Kazananların açıklanması"}
+    ]
+  },
+  "prizes": {
+    "totalPool": "$20,000 - $40,000",
+    "distribution": [
+      {"category": "Genel Kazanan", "amount": "$10,000 - $20,000"},
+      {"category": "Genel İkinci", "amount": "$2,500 - $5,000"},
+      {"category": "Technology Track", "amount": "$1,500 - $4,000"},
+      {"category": "CashToken Systems Track", "amount": "$1,500 - $4,000"},
+      {"category": "Applications Track", "amount": "$1,500 - $4,000"},
+      {"category": "Track Runner-Up'ları", "amount": "$1,000 (her biri)"}
+    ]
+  },
+  "tracks": [
+    {
+      "id": "technology",
+      "name": "Technology Track",
+      "icon": "🏗",
+      "description": "Altyapı, geliştirici araçları ve middleware için Bitcoin Cash üzerinde inşa etme",
+      "focus": "Diğer builder'ları güçlendiren araçlar",
+      "examples": [
+        "Contract builders, simulators, indexers",
+        "Token transfer, minting, parsing middleware",
+        "Test, deploy ve entegrasyon altyapısı",
+        "Cross-chain köprüler",
+        "DeFi primitives ve UTXO innovasyonları",
+        "Gizlilik çözümleri"
+      ],
+      "prize": "$1,500 - $4,000"
+    },
+    {
+      "id": "cashtokens",
+      "name": "CashToken Systems Track",
+      "icon": "🧠",
+      "description": "CashTokens ile inşa edilmiş on-chain protokoller ve koordinasyon katmanları",
+      "focus": "Token-powered logic sistemleri",
+      "examples": [
+        "Token ekonomileri ve DAO platformları",
+        "Staking sistemleri",
+        "NFT projeleri (utility, yield, auction)",
+        "DEX'ler, AMM'ler, lending protokolleri",
+        "Prediction markets ve türevler",
+        "Token tabanlı governance"
+      ],
+      "prize": "$1,500 - $4,000"
+    },
+    {
+      "id": "applications",
+      "name": "Applications Track",
+      "icon": "🚀",
+      "description": "Bitcoin Cash'i gerçek dünyada aktive eden kullanıcı odaklı uygulamalar",
+      "focus": "Kullanılabilir, sürtünmesiz ve gerçek uygulamalar",
+      "examples": [
+        "On-chain mesajlaşma",
+        "Sosyal medya araçları",
+        "Oyunlar ve interaktif deneyimler",
+        "Sosyal kimlik ve gizlilik araçları",
+        "Ticaret/ödeme entegrasyonları",
+        "BCH'yi kullanıcılara yaklaştıran ürünler"
+      ],
+      "prize": "$1,500 - $4,000"
+    }
+  ],
+  "judgingCriteria": [
+    {
+      "name": "Execution",
+      "weight": "Yüksek",
+      "description": "Ne kadar ilerleme kaydettiniz? Canlı çalışıyor mu?",
+      "details": "Çalışan prototiplere değer verilir. Kullanıcılar etkileşime girebiliyor mu? Deploy edilmiş ve fonksiyonel mu?"
+    },
+    {
+      "name": "Clarity",
+      "weight": "Orta",
+      "description": "İyi sunulmuş mu? Hızlı anlaşılıyor mu?",
+      "details": "Net iletişim önemlidir. Demo, dokümantasyon ve pitch anlaşılır olmalı."
+    },
+    {
+      "name": "Impact",
+      "weight": "Yüksek",
+      "description": "BCH'nin büyümesine yardımcı oluyor mu? Gerçek bir sorunu çözüyor mu?",
+      "details": "BCH'yi daha kullanışlı, erişilebilir veya güçlü yapıyor mu?"
+    },
+    {
+      "name": "Originality",
+      "weight": "Orta",
+      "description": "Sınırları zorluyor veya yeni mekanikler getiriyor mu?",
+      "details": "Cashtokens ile yeni bir şey yapılıyor mu? Yeni contract pattern'leri denenmiş mi?"
+    },
+    {
+      "name": "Social Momentum",
+      "weight": "Orta",
+      "description": "İnsanlar bunun hakkında konuşuyor mu?",
+      "details": "Sosyal medyada ilerleme paylaşıldı mı? Toplulukta ilgi uyandırıldı mı?"
+    },
+    {
+      "name": "Follow-through",
+      "weight": "Orta",
+      "description": "Hack sonrası net bir plan var mı?",
+      "details": "Hackcelerator sonrası geliştirmeye devam etme planı ve sürdürülebilir strateji."
+    }
+  ],
+  "eligibility": {
+    "whoCanApply": [
+      "Sprint sırasında geliştirilen yeni fikirler",
+      "Erken aşamada olan devam eden projeler",
+      "Diğer blockchain'lerden göç etmek isteyen projeler",
+      "Vibe coder ve deneyimli geliştiriciler",
+      "Hem açık kaynak hem de proprietary projeler"
+    ],
+    "requirements": [
+      "Önemli dış finansman almamış olmalı",
+      "Bitcoin Cash (BCH) teknolojisini birincil kullanım alanı olarak göstermeli",
+      "Çalışan demo ve vizyon açıklaması ile bitirmeli",
+      "Sprint sonrası net iş geliştirme planı sunmalı",
+      "Lisanslama ve kod erişilebilirliğini açıkça belirtmeli"
+    ],
+    "disqualifications": [
+      "Bitcoin Cash ile inşa etmeyen projeler",
+      "Zaten yüksek kalitede piyasaya sürülmüş projeler",
+      "Daha önce önemli ölçüde finanse edilmiş projeler",
+      "Net ürün veya vizyon olmadan başvuranlar",
+      "Topluluk kurallarını ihlal edenler"
+    ]
+  },
+  "support": {
+    "duringSprint": [
+      "1:1 mentor check-in'leri",
+      "Haftalık Çarşamba all-hands çağrıları",
+      "Track-specific ofis saatleri",
+      "Teknik destek kanalları",
+      "Sosyal medya amplifikasyonu"
+    ],
+    "postProgram": [
+      "BCH-1 founder chat'e davet",
+      "Sürekli mentor erişimi",
+      "Partner ve yatırımcı tanıtımları",
+      "Hibe ve bounty'lere erişim",
+      "Gelecekteki BCH-1 fırsatları"
+    ]
+  },
+  "uniqueFeatures": [
+    {
+      "title": "Hibrit Model",
+      "description": "Hackathon hızı ile accelerator yapısını birleştirerek projeler gerçek çekiş kazanır"
+    },
+    {
+      "title": "Kapsamlı Değerlendirme",
+      "description": "Sadece teknik değil, narrative traction, sosyal postlar ve topluluk tepkileri de değerlendirilir"
+    },
+    {
+      "title": "Uzun Vadeli Destek",
+      "description": "Kazanan ve umut vaat eden takımlar için sürekli ekosistem desteği"
+    }
+  ],
+  "cashtokens": {
+    "definition": "Bitcoin Cash ağında oluşturulabilen ve kullanılabilen dijital varlıklar",
+    "keyFeatures": [
+      "Taklit edilemez güvenlik",
+      "$0.01'den düşük işlem ücretleri",
+      "Saniyede 25,000+ işlem kapasitesi",
+      "Paralel işlem doğrulama",
+      "Contract-to-contract iletişimi"
+    ],
+    "types": [
+      {
+        "type": "Fungible Tokens",
+        "description": "Birbirinden farklılaşmamış, bölünebilir ve birleştirilebilir tokenlar",
+        "useCases": ["Stablecoin'ler", "Hisse senetleri", "Utility tokenlar", "Sadakat puanları"]
+      },
+      {
+        "type": "Non-Fungible Tokens (NFT)",
+        "description": "Benzersiz, bölünemez ve birleştirilemez tokenlar",
+        "useCases": ["Dijital sanat", "Sertifikalar", "Oyun varlıkları", "Kimlik doğrulama"]
+      }
+    ],
+    "applications": [
+      "DeFi protokolleri",
+      "DEX'ler (Merkezi Olmayan Borsalar)",
+      "DAO'lar",
+      "NFT pazarları",
+      "Prediction markets",
+      "Lending protokolleri",
+      "Sosyal tokenlar",
+      "Oyun içi varlıklar"
+    ]
+  },
+  "statistics": {
+    "currentParticipants": {
+      "buidls": 21,
+      "hackers": 154
+    },
+    "performance": {
+      "transactionsPerSecond": 25000,
+      "transactionFee": "< $0.01",
+      "currentBchPrice": "$530.45"
+    }
+  },
+  "contact": {
+    "email": ["contact@bch-1.com", "admin@bch-1.org"],
+    "twitter": "@BCH_1_Official",
+    "telegram": "@bch_1_official",
+    "website": "https://bch-1.org/"
+  }
+}
